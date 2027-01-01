@@ -399,7 +399,15 @@ export function updateChildren(
             // 如果当前父元素被保留，由于我们正在更新它的内容，我们继续
             if (shouldPreserveElement(element)) continue;
 
-            const targetMatchingNode = newChild instanceof Node ? (newChild as Node) : oldNode;
+            // 旧节点只有在未被复用时才可复用；元素节点还必须正处于插入位置，
+            // 否则会覆盖已前移的 keyed 元素。
+            const reusableOld =
+                oldNode &&
+                !processedNodes.has(oldNode) &&
+                (oldNode.nodeType === Node.TEXT_NODE || oldNode === targetNode)
+                    ? oldNode
+                    : null;
+            const targetMatchingNode = newChild instanceof Node ? (newChild as Node) : reusableOld;
 
             const updatedNode = updateOrCreateTextNode(
                 element,

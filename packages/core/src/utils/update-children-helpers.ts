@@ -236,8 +236,18 @@ export function replaceOrInsertElementAtPosition(
         return;
     }
 
+    // 仅当旧节点正处于插入位置、且尚未被复用时才原地替换。
+    // 否则 replaceChild 会覆盖已前移复用的节点，或把 newChild 放错位置。
+    // 未被复用的旧节点由调用方在末尾统一清理。
+    const canReplace =
+        oldNode &&
+        oldNode.parentNode === parent &&
+        !shouldPreserveElement(oldNode) &&
+        !processedNodes?.has(oldNode) &&
+        (oldNode === targetNextSibling || oldNode.nextSibling === targetNextSibling);
+
     // 元素不在 parent 中，或者需要替换
-    if (oldNode && oldNode.parentNode === parent && !shouldPreserveElement(oldNode)) {
+    if (canReplace) {
         if (oldNode !== newChild) {
             // RFC 0048 & RFC 0053 关键修正：特殊处理从 HTML 字符串解析出的元素
             // 如果旧节点和新节点都没有 cache key (说明是 HTML 解析出的) 且内容相同
@@ -328,7 +338,9 @@ export function appendNewChild(
         // 如果 child 已经在 parent 中，不应该再次插入
         // 这样可以防止重复插入相同的元素（特别是从 HTML 字符串解析而来的元素）
         if (child.parentNode === parent) {
-            // 元素已经在 parent 中，不需要再次插入
+            // 复用的节点也要按新顺序移到末尾
+            if (child !== parent.lastChild) parent.appendChild(child);
+            processedNodes?.add(child);
             return;
         }
         // 确保元素不在其他父元素中
