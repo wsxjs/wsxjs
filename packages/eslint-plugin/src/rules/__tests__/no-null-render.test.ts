@@ -169,5 +169,56 @@ ruleTester.run("no-null-render", noNullRender, {
         }
       `,
         },
+        {
+            code: `
+        class Branches extends WebComponent {
+          render() {
+            if (first) {
+              return null;
+            } else if (second) {
+              return null;
+            } else {
+              return <div />;
+            }
+            switch (choice) {
+              case 1: return null;
+              default: break;
+            }
+            for (;;) { return null; }
+            while (again) return null;
+            do { return null; } while (again);
+            for (const item of items) { if (item) return null; }
+            for (const key in values) { if (key) return null; }
+            try { if (work()) return null; } catch (error) { return null; } finally { cleanup(); }
+            return <div />;
+          }
+        }
+      `,
+            errors: Array.from({ length: 6 }, () => ({ messageId: "nullReturn" })),
+            output: `
+        class Branches extends WebComponent {
+          render() {
+            if (first) {
+              return <div></div>;
+            } else if (second) {
+              return <div></div>;
+            } else {
+              return <div />;
+            }
+            switch (choice) {
+              case 1: return <div></div>;
+              default: break;
+            }
+            for (;;) { return <div></div>; }
+            while (again) return null;
+            do { return <div></div>; } while (again);
+            for (const item of items) { if (item) return null; }
+            for (const key in values) { if (key) return null; }
+            try { if (work()) return null; } catch (error) { return <div></div>; } finally { cleanup(); }
+            return <div />;
+          }
+        }
+      `,
+        },
     ],
 });

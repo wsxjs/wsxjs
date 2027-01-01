@@ -269,6 +269,34 @@ describe("OverflowDetector", () => {
             expect(result.visibleIndices.length).toBeGreaterThanOrEqual(1);
             container.removeChild(zeroWidthItem);
         });
+
+        it("达到最少可见项后应隐藏后续零宽元素", () => {
+            container.style.width = "50px";
+            Object.defineProperty(container, "offsetWidth", {
+                configurable: true,
+                value: 50,
+            });
+            const zeroWidthItem1 = document.createElement("div");
+            const zeroWidthItem2 = document.createElement("div");
+            for (const item of [zeroWidthItem1, zeroWidthItem2]) {
+                Object.defineProperty(item, "offsetWidth", {
+                    configurable: true,
+                    value: 0,
+                });
+            }
+
+            const result = OverflowDetector.detect({
+                container,
+                items: [zeroWidthItem1, zeroWidthItem2, items[0]],
+                overflowButtonWidth: 50,
+                minVisibleItems: 1,
+                gap: 0,
+            });
+
+            expect(result.visibleIndices).toEqual([0]);
+            expect(result.hiddenIndices).toEqual([1, 2]);
+            expect(result.needsOverflow).toBe(true);
+        });
     });
 
     describe("calculateTotalWidth", () => {

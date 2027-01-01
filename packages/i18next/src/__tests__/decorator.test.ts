@@ -34,6 +34,7 @@ if (typeof document === "undefined") {
 // Mock i18n
 const mockUnsubscribe = jest.fn();
 const mockOn = jest.fn(() => mockUnsubscribe);
+const mockOff = jest.fn();
 const mockT = jest.fn((key: string, options?: any) => {
     if (options?.ns) {
         return `${options.ns}:${key}`;
@@ -49,6 +50,9 @@ jest.mock("../i18n", () => {
             },
             get on() {
                 return mockOn;
+            },
+            get off() {
+                return mockOff;
             },
         },
     };
@@ -222,6 +226,76 @@ describe("decorator.ts", () => {
             const callback = mockOn.mock.calls[0][1];
             // 不应该抛出错误
             expect(() => callback()).not.toThrow();
+        });
+
+        test("on 不返回退订函数时，断开连接通过 off 退订", () => {
+            mockOn.mockReturnValueOnce(undefined as never);
+
+            @i18nDecorator("common")
+            class TestComponent extends WebComponent {
+                render() {
+                    return h("div", {}, []) as HTMLElement;
+                }
+            }
+
+            if (!customElements.get("test-i18n-off-fallback")) {
+                customElements.define("test-i18n-off-fallback", TestComponent);
+            }
+
+            const component = document.createElement("test-i18n-off-fallback") as any;
+            component.onConnected();
+            component.onDisconnected();
+
+            expect(mockOff).toHaveBeenCalledWith("languageChanged", expect.any(Function));
+        });
+
+        test("退订函数抛错时，断开连接通过 off 清理监听器", () => {
+            mockUnsubscribe.mockImplementationOnce(() => {
+                throw new Error("unsubscribe failed");
+            });
+
+            @i18nDecorator("common")
+            class TestComponent extends WebComponent {
+                render() {
+                    return h("div", {}, []) as HTMLElement;
+                }
+            }
+
+            if (!customElements.get("test-i18n-off-after-error")) {
+                customElements.define("test-i18n-off-after-error", TestComponent);
+            }
+
+            const component = document.createElement("test-i18n-off-after-error") as any;
+            component.onConnected();
+            component.onDisconnected();
+
+            expect(mockOff).toHaveBeenCalledWith("languageChanged", expect.any(Function));
+        });
+
+        test("连续语言变化会取消旧帧，断开连接会取消待执行帧", () => {
+            const cancelFrame = jest.spyOn(window, "cancelAnimationFrame");
+
+            @i18nDecorator("common")
+            class TestComponent extends WebComponent {
+                render() {
+                    return h("div", {}, []) as HTMLElement;
+                }
+                rerender() {}
+            }
+
+            if (!customElements.get("test-i18n-cancel-frame")) {
+                customElements.define("test-i18n-cancel-frame", TestComponent);
+            }
+
+            const component = document.createElement("test-i18n-cancel-frame") as any;
+            component.onConnected();
+            const callback = mockOn.mock.calls[0][1];
+            callback();
+            callback();
+            component.onDisconnected();
+
+            expect(cancelFrame).toHaveBeenCalledTimes(2);
+            cancelFrame.mockRestore();
         });
 
         test("应该支持 LightComponent", () => {

@@ -205,5 +205,20 @@ ruleTester.run("state-requires-initial-value", stateRequiresInitialValue, {
                 },
             ],
         },
+        {
+            code: `
+        import * as wsx from "@wsxjs/wsx-core";
+        class NamespaceState {
+          @wsx.state missing;
+          @wsx.state ready = true;
+        }
+      `,
+            errors: [
+                {
+                    messageId: "missingInitialValue",
+                    data: { propertyName: "missing" },
+                },
+            ],
+        },
     ],
 });
