@@ -236,18 +236,20 @@ export function replaceOrInsertElementAtPosition(
         return;
     }
 
-    // 仅当旧节点正处于插入位置、且尚未被复用时才原地替换。
-    // 否则 replaceChild 会覆盖已前移复用的节点，或把 newChild 放错位置。
-    // 未被复用的旧节点由调用方在末尾统一清理。
-    const canReplace =
-        oldNode &&
-        oldNode.parentNode === parent &&
-        !shouldPreserveElement(oldNode) &&
-        !processedNodes?.has(oldNode) &&
-        (oldNode === targetNextSibling || oldNode.nextSibling === targetNextSibling);
-
     // 元素不在 parent 中，或者需要替换
-    if (canReplace) {
+    if (oldNode && oldNode.parentNode === parent && !shouldPreserveElement(oldNode)) {
+        // 仅当旧节点正处于插入位置、且尚未被复用时才原地替换。否则 replaceChild
+        // 会覆盖已前移复用的节点，或把 newChild 放错位置；此时只插入，
+        // 未被复用的旧节点由调用方在末尾统一清理。
+        const canReplace =
+            !processedNodes?.has(oldNode) &&
+            (oldNode === targetNextSibling || oldNode.nextSibling === targetNextSibling);
+        if (!canReplace) {
+            parent.insertBefore(newChild, targetNextSibling);
+            processedNodes?.add(newChild);
+            return;
+        }
+
         if (oldNode !== newChild) {
             // RFC 0048 & RFC 0053 关键修正：特殊处理从 HTML 字符串解析出的元素
             // 如果旧节点和新节点都没有 cache key (说明是 HTML 解析出的) 且内容相同
