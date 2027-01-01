@@ -332,6 +332,7 @@ export function updateChildren(
     const minLength = Math.min(flatOld.length, flatNew.length);
     const domIndex = { value: 0 }; // 搜索旧节点的文本节点索引
     const insertionIndex = { value: 0 }; // 逻辑插入位置的索引
+    let skippedPreserved = 0; // 插入位置之前的第三方节点数
     // 跟踪所有在新状态中被“承认”的节点（无论是复用的还是新增加的）
     const processedNodes = new Set<Node>();
 
@@ -379,10 +380,21 @@ export function updateChildren(
         }
 
         // 确定插入位置
-        const targetNode =
-            insertionIndex.value < element.childNodes.length
-                ? element.childNodes[insertionIndex.value]
-                : null;
+        // 插入位置跳过第三方节点，让它们保持原位；末尾的第三方节点不跳过
+        let targetNode: Node | null =
+            element.childNodes[insertionIndex.value + skippedPreserved] ?? null;
+        if (preservedElements.length > 0) {
+            let ahead: Node | null = targetNode;
+            let passed = 0;
+            while (ahead && shouldPreserveElement(ahead)) {
+                ahead = ahead.nextSibling;
+                passed++;
+            }
+            if (ahead) {
+                targetNode = ahead;
+                skippedPreserved += passed;
+            }
+        }
 
         // --- 开始协调 ---
 
@@ -399,7 +411,15 @@ export function updateChildren(
             // 如果当前父元素被保留，由于我们正在更新它的内容，我们继续
             if (shouldPreserveElement(element)) continue;
 
-            const targetMatchingNode = newChild instanceof Node ? (newChild as Node) : oldNode;
+            // 旧节点只有在未被复用时才可复用；元素节点还必须正处于插入位置，
+            // 否则会覆盖已前移的 keyed 元素。
+            const reusableOld =
+                oldNode &&
+                !processedNodes.has(oldNode) &&
+                (oldNode.nodeType === Node.TEXT_NODE || oldNode === targetNode)
+                    ? oldNode
+                    : null;
+            const targetMatchingNode = newChild instanceof Node ? (newChild as Node) : reusableOld;
 
             const updatedNode = updateOrCreateTextNode(
                 element,

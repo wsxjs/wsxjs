@@ -269,4 +269,5 @@ WSXJS 致力于成为构建原生 Web Components 的最佳开发体验，在保�
 最后更新: 2024年12月
 
 这是一份持续更新的文档。欢迎在 [GitHub Discussions](https://github.com/wsxjs/wsxjs/discussions) 参与讨论，共同塑造 WSX 的未来！
-| 0068 | [Agent Skills 取代 @wsxjs/wsx-ai](rfc/0068-agent-skills-replace-wsx-ai.md) | Draft |
+| 0068 | [Agent Skills 取代 @wsxjs/wsx-ai](./rfc/0068-agent-skills-replace-wsx-ai.md) | Draft |
+| 0071 | [CLI Coverage Verification](./rfc/0071-cli-coverage-tests.md) | Approved |

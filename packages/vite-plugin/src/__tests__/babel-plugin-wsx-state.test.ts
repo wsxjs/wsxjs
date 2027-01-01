@@ -6,7 +6,7 @@ import { transformSync } from "@babel/core";
 import babelPluginWSXState from "../babel-plugin-wsx-state";
 
 describe("babel-plugin-wsx-state", () => {
-    const transformCode = (code: string, originalSource?: string) => {
+    const transformCode = (code: string, originalSource?: string, debug: boolean = false) => {
         return transformSync(code, {
             filename: "Component.wsx",
             presets: [
@@ -22,7 +22,8 @@ describe("babel-plugin-wsx-state", () => {
                 [
                     babelPluginWSXState,
                     {
-                        originalSource: originalSource || code,
+                        originalSource: originalSource ?? code,
+                        debug,
                     },
                 ],
                 [
@@ -334,6 +335,235 @@ export default class Component extends WebComponent {
             expect(() => {
                 transformCode(code);
             }).toThrow(/@state decorator on property 'value' requires an initial value/);
+        });
+
+        it("should throw error when the initial value is void", () => {
+            const code = `
+import { WebComponent, state } from "@wsxjs/wsx-core";
+
+export default class Component extends WebComponent {
+    @state private value = void 0;
+    render() { return <div>{this.value}</div>; }
+}
+`;
+
+            expect(() => transformCode(code)).toThrow(
+                /@state decorator on property 'value' requires an initial value/
+            );
+        });
+    });
+
+    describe("debug and transformed source paths", () => {
+        it("logs class, property, and call-expression decorator details in debug mode", () => {
+            const info = jest.spyOn(console, "info").mockImplementation(() => undefined);
+            const code = `
+import { WebComponent, state } from "@wsxjs/wsx-core";
+
+@state()
+export default class Component extends WebComponent {
+    @state() private count = 1;
+    render() { return <div>{this.count}</div>; }
+}
+`;
+
+            const result = transformCode(code, code, true);
+
+            expect(result?.code).toContain("useState");
+            expect(info).toHaveBeenCalledWith(expect.stringContaining("Class-level decorators"));
+            expect(info).toHaveBeenCalledWith(expect.stringContaining("Decorator: state()"));
+            info.mockRestore();
+        });
+
+        it("rejects an undefined transformed property decorated in the original source", () => {
+            const error = jest.spyOn(console, "error").mockImplementation(() => undefined);
+            const transformed = `
+export default class Component {
+    count = undefined;
+}
+`;
+            const original = `
+export default class Component {
+    @state private count?;
+}
+`;
+
+            expect(() => transformCode(transformed, original, true)).toThrow(
+                /@state decorator on property 'count' requires an initial value/
+            );
+            expect(error).toHaveBeenCalledWith(
+                expect.stringContaining("Found @state decorator in source for property 'count'")
+            );
+            error.mockRestore();
+        });
+
+        it("rejects a transformed property without an initializer found in source", () => {
+            const source = `
+export default class Component {
+    @state private count;
+}
+`;
+
+            expect(() =>
+                transformCode("export default class Component { count = 1; }", source, true)
+            ).toThrow(/@state decorator on property 'count' requires an initial value/);
+        });
+
+        it("keeps other decorators and recognizes an existing super call", () => {
+            const code = `
+import { WebComponent, state } from "@wsxjs/wsx-core";
+function other() { return () => undefined; }
+export default class Component extends WebComponent {
+    constructor() { super(); }
+    @other() @state() private count = 1;
+    render() { return <div>{this.count}</div>; }
+}
+`;
+
+            const result = transformCode(code, code, true);
+
+            expect(result?.code).toContain("other()");
+            expect(result?.code?.match(/super\(\)/g)).toHaveLength(1);
+        });
+
+        it("logs source fallback and missing source when Babel state has no options source", () => {
+            const info = jest.spyOn(console, "info").mockImplementation(() => undefined);
+            const warning = jest.spyOn(console, "warn").mockImplementation(() => undefined);
+            const error = jest.spyOn(console, "error").mockImplementation(() => undefined);
+            const enter = (babelPluginWSXState().visitor as any).Program.enter;
+
+            enter({}, { opts: { debug: true }, file: { code: "source text" } });
+            enter({}, { opts: { debug: true }, file: null });
+
+            expect(info).toHaveBeenCalledWith(
+                expect.stringContaining("Stored original source from file")
+            );
+            expect(warning).toHaveBeenCalledWith(
+                expect.stringContaining("originalSource not found")
+            );
+            expect(error).toHaveBeenCalledWith(expect.stringContaining("state.file is undefined"));
+            info.mockRestore();
+            warning.mockRestore();
+            error.mockRestore();
+        });
+
+        it("warns when debug mode has a count property but no source", () => {
+            const warning = jest.spyOn(console, "warn").mockImplementation(() => undefined);
+            const visitClass = (babelPluginWSXState().visitor as any).ClassDeclaration;
+            visitClass(
+                {
+                    node: {
+                        id: { name: "Component" },
+                        body: {
+                            body: [
+                                {
+                                    type: "ClassProperty",
+                                    key: { type: "Identifier", name: "count" },
+                                    value: { type: "NumericLiteral", value: 0 },
+                                },
+                            ],
+                        },
+                    },
+                },
+                { showDebugLogs: true }
+            );
+
+            expect(warning).toHaveBeenCalledWith(
+                expect.stringContaining("originalSource not available for property 'count'")
+            );
+            warning.mockRestore();
+        });
+
+        it("logs anonymous class names in debug mode", () => {
+            const info = jest.spyOn(console, "info").mockImplementation(() => undefined);
+            const visitClass = (babelPluginWSXState().visitor as any).ClassDeclaration;
+            visitClass(
+                { node: { id: null, body: { body: [] } } },
+                { showDebugLogs: true, originalSource: "" }
+            );
+
+            expect(info).toHaveBeenCalledWith(
+                expect.stringContaining("Processing class anonymous")
+            );
+            info.mockRestore();
+        });
+
+        it("logs unrelated decorator expression shapes without treating them as state", () => {
+            const info = jest.spyOn(console, "info").mockImplementation(() => undefined);
+            const visitClass = (babelPluginWSXState().visitor as any).ClassDeclaration;
+            visitClass(
+                {
+                    node: {
+                        id: { name: "Component" },
+                        body: {
+                            body: [
+                                {
+                                    type: "ClassProperty",
+                                    key: { type: "Identifier", name: "value" },
+                                    value: { type: "NumericLiteral", value: 1 },
+                                    decorators: [
+                                        { expression: { type: "Identifier", name: "other" } },
+                                        {
+                                            expression: {
+                                                type: "CallExpression",
+                                                callee: { type: "Identifier", name: "other" },
+                                            },
+                                        },
+                                        {
+                                            expression: {
+                                                type: "CallExpression",
+                                                callee: { type: "MemberExpression" },
+                                            },
+                                        },
+                                    ],
+                                },
+                            ],
+                        },
+                    },
+                },
+                { showDebugLogs: true, originalSource: "" }
+            );
+
+            expect(info).toHaveBeenCalledWith("    Decorator: other");
+            expect(info).toHaveBeenCalledWith("    Decorator: other()");
+            expect(info).toHaveBeenCalledWith("    Decorator: CallExpression");
+            info.mockRestore();
+        });
+
+        it("reports decorator inspection errors with the member name", () => {
+            const error = jest.spyOn(console, "error").mockImplementation(() => undefined);
+            const visitClass = (babelPluginWSXState().visitor as any).ClassDeclaration;
+            const decorators = new Proxy([{}], {
+                get(target, property, receiver) {
+                    if (property === "some") throw new Error("invalid decorators");
+                    return Reflect.get(target, property, receiver);
+                },
+            });
+
+            expect(() =>
+                visitClass(
+                    {
+                        node: {
+                            id: { name: "Component" },
+                            body: {
+                                body: [
+                                    {
+                                        type: "ClassProperty",
+                                        key: { type: "Identifier", name: "value" },
+                                        value: { type: "NumericLiteral", value: 1 },
+                                        decorators,
+                                    },
+                                ],
+                            },
+                        },
+                    },
+                    { showDebugLogs: false, originalSource: "" }
+                )
+            ).toThrow("invalid decorators");
+
+            expect(error).toHaveBeenCalledWith(
+                expect.stringContaining("ERROR in hasStateDecorator check for value:")
+            );
+            error.mockRestore();
         });
     });
 });

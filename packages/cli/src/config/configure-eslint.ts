@@ -201,7 +201,8 @@ function addWsxPluginToFlatConfig(content: string): string {
     }
 
     // 添加插件配置到第一个配置对象
-    if (!updated.includes("wsx:") && !updated.includes("wsxPlugin")) {
+    const hasWsxPluginRegistration = /plugins:\s*\{[^}]*\bwsx\s*:/.test(updated);
+    if (!hasWsxPluginRegistration) {
         // 查找第一个配置对象
         const configObjectRegex = /\{\s*files:\s*\[([^\]]+)\],([^}]*)\}/s;
         const match = updated.match(configObjectRegex);

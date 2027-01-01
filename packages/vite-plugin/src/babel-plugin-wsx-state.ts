@@ -42,7 +42,7 @@ export default function babelPluginWSXState(): PluginObj<WSXStatePluginPass> {
                     if (debug) {
                         // CRITICAL: Debug log to check state.opts
                         console.info(
-                            `[Babel Plugin WSX State] DEBUG: state.opts keys = ${Object.keys(state.opts || {}).join(", ")}`
+                            `[Babel Plugin WSX State] DEBUG: state.opts keys = ${Object.keys(state.opts).join(", ")}`
                         );
                         console.info(
                             `[Babel Plugin WSX State] DEBUG: state.opts = ${JSON.stringify(state.opts).substring(0, 200)}`
@@ -223,10 +223,10 @@ export default function babelPluginWSXState(): PluginObj<WSXStatePluginPass> {
                             // DEBUG: Check state structure
                             if (propertyName === "count" && debug) {
                                 logInfo(
-                                    `[Babel Plugin WSX State] DEBUG state keys for '${propertyName}': ${state ? Object.keys(state).join(", ") : "null"}`
+                                    `[Babel Plugin WSX State] DEBUG state keys for '${propertyName}': ${Object.keys(state).join(", ")}`
                                 );
                                 logInfo(
-                                    `[Babel Plugin WSX State] DEBUG state.originalSource type: ${state ? typeof (state as any).originalSource : "state is null"}`
+                                    `[Babel Plugin WSX State] DEBUG state.originalSource type: ${typeof (state as any).originalSource}`
                                 );
                             }
 

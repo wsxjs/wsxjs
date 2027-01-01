@@ -10,7 +10,8 @@ describe("babel-plugin-wsx-style", () => {
         code: string,
         cssFileExists: boolean = true,
         cssFilePath: string = "./Button.css?inline",
-        componentName: string = "Button"
+        componentName: string = "Button",
+        debug: boolean = false
     ) => {
         return transformSync(code, {
             filename: "Button.wsx",
@@ -30,6 +31,7 @@ describe("babel-plugin-wsx-style", () => {
                         cssFileExists,
                         cssFilePath,
                         componentName,
+                        debug,
                     },
                 ],
                 [
@@ -129,6 +131,37 @@ export default class Button extends WebComponent {
                 line.includes("import { someOther }")
             );
             expect(stylesImportIndex).toBeGreaterThan(otherImportIndex);
+        });
+
+        it("logs when an existing CSS import prevents duplicate injection", () => {
+            const info = jest.spyOn(console, "info").mockImplementation(() => undefined);
+            const code = 'import styles from "./Button.css?inline"; export class Button {}';
+
+            const result = transformCode(code, true, "./Button.css?inline", "Button", true);
+
+            expect(result?.code).toBeDefined();
+            expect(info).toHaveBeenCalledWith(
+                "[Babel Plugin WSX Style] Skipping Button: styles already manually imported"
+            );
+            info.mockRestore();
+        });
+
+        it("logs the component when injecting a CSS import", () => {
+            const info = jest.spyOn(console, "info").mockImplementation(() => undefined);
+
+            const result = transformCode(
+                "export class Button {}",
+                true,
+                "./Button.css?inline",
+                "Button",
+                true
+            );
+
+            expect(result?.code).toContain('import styles from "./Button.css?inline"');
+            expect(info).toHaveBeenCalledWith(
+                "[Babel Plugin WSX Style] Injecting CSS import for Button: ./Button.css?inline"
+            );
+            info.mockRestore();
         });
     });
 

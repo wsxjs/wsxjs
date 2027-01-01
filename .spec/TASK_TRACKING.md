@@ -19,6 +19,8 @@
 - [ ] Implement RFC 0066: wsx-vscode: VS Code Extension Publishing to Marketplace (RFC 0066)
 - [ ] Implement RFC 0067: wsx-press: Configurable Site Base for Subpath Deployment (RFC 0067)
 - [ ] Implement RFC 0068: Agent Skills 取代 @wsxjs/wsx-ai (RFC 0068)
+- [ ] Implement RFC 0071: CLI Coverage Verification (RFC 0071)
+
 
 
 ## Done
