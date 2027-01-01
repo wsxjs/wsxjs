@@ -68,3 +68,50 @@ describe("keyed child reorder", () => {
         }
     });
 });
+
+const keyed = (key: string) => {
+    const element = document.createElement("div");
+    element.textContent = key;
+    markElement(element, key);
+    return element;
+};
+
+/** Managed elements without a cache key, as produced by HTML string parsing. */
+const parsed = (text: string) => {
+    const element = document.createElement("b") as HTMLElement & { __wsxManaged?: boolean };
+    element.textContent = text;
+    element.__wsxManaged = true;
+    return element;
+};
+
+describe("reorder next to nodes that are not plain keyed children", () => {
+    test("keeps identical unkeyed elements instead of de-duplicating them", () => {
+        const parent = document.createElement("div");
+        markElement(parent, "parent");
+        const [a, b, c] = ["a", "b", "c"].map(keyed);
+        const oldChildren = [a, b, parsed("X"), c];
+        oldChildren.forEach((child) => parent.appendChild(child));
+
+        updateChildren(parent, oldChildren, [c, parsed("X"), parsed("X")]);
+
+        expect(parent.textContent).toBe("cXX");
+    });
+
+    test.each([
+        ["leading", 0, "*bc"],
+        ["trailing", 2, "bc*"],
+    ])("leaves a %s injected node where it is", (_name, at, expected) => {
+        const parent = document.createElement("div");
+        markElement(parent, "parent");
+        const [a, b, c] = ["a", "b", "c"].map(keyed);
+        const oldChildren = [a, b];
+        oldChildren.forEach((child) => parent.appendChild(child));
+        const injected = document.createElement("i");
+        injected.textContent = "*";
+        parent.insertBefore(injected, parent.childNodes[at] ?? null);
+
+        updateChildren(parent, oldChildren, [b, c]);
+
+        expect(parent.textContent).toBe(expected);
+    });
+});
