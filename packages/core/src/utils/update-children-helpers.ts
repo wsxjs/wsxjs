@@ -340,8 +340,14 @@ export function appendNewChild(
         // 如果 child 已经在 parent 中，不应该再次插入
         // 这样可以防止重复插入相同的元素（特别是从 HTML 字符串解析而来的元素）
         if (child.parentNode === parent) {
-            // 复用的节点也要按新顺序移到末尾
-            if (child !== parent.lastChild) parent.appendChild(child);
+            let target = parent.lastChild;
+            while (target && (target === child || shouldPreserveElement(target))) {
+                target = target.previousSibling;
+            }
+            target = target?.nextSibling ?? null;
+            if (target !== child && child.nextSibling !== target) {
+                parent.insertBefore(child, target);
+            }
             processedNodes?.add(child);
             return;
         }

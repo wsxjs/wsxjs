@@ -114,4 +114,24 @@ describe("reorder next to nodes that are not plain keyed children", () => {
 
         expect(parent.textContent).toBe(expected);
     });
+
+    test("keeps a reused tail child before trailing injected nodes", () => {
+        const parent = document.createElement("div");
+        markElement(parent, "parent");
+        const [a, b] = ["a", "b"].map(keyed);
+        const oldChildren = [a, b];
+        oldChildren.forEach((child) => parent.appendChild(child));
+        const injected = document.createElement("i");
+        injected.textContent = "*";
+        parent.appendChild(injected);
+
+        updateChildren(parent, oldChildren, [b, keyed("c"), a]);
+
+        expect(Array.from(parent.childNodes, (node) => node.textContent)).toEqual([
+            "b",
+            "c",
+            "a",
+            "*",
+        ]);
+    });
 });
