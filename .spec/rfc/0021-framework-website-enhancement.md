@@ -1461,9 +1461,9 @@ window.addEventListener('error', (event) => {
 
 ### 子 RFC（里程碑）
 
-- [RFC-0022: 首页价值主张优化（M0）](./0022-homepage-value-proposition.md)
-- [RFC-0023: SEO 优化和错误处理（M1）](./0023-seo-error-handling.md)
-- [RFC-0024: 文档系统集成（M2）](./0024-documentation-system.md)
+- [RFC-0022: 首页价值主张优化（M0）](./completed/0022-homepage-value-proposition.md)
+- [RFC-0023: SEO 优化和错误处理（M1）](./completed/0023-seo-error-handling.md)
+- [RFC-0024: 文档系统集成（M2）](./completed/0024-documentation-system.md)
 - [RFC-0025: 代码 Playground（M3）](./0025-code-playground.md)
 - [RFC-0026: 性能优化（M4）](./0026-performance-optimization.md)
 - [RFC-0027: 社区功能（M5）](./0027-community-features.md)

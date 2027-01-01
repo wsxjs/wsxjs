@@ -69,3 +69,4 @@ site/src/components/ExamplesSection.css
 __pycache__/
 .nuwa/
 .codegraph/
+.playwright-mcp/

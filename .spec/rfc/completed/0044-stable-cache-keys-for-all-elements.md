@@ -579,8 +579,8 @@ RFC 实施成功的标准：
 
 ## 参考资料
 
-- [RFC-0037: DOM Cache](./0037-dom-cache.md)
-- [RFC-0040: Cache Reuse Element Order](./0040-cache-reuse-element-order-and-ref-callback-fixes.md)
+- RFC-0037: DOM Cache
+- RFC-0040: Cache Reuse Element Order
 - [RFC-0042: Language Switcher Immediate UI Update](./0042-language-switcher-immediate-ui-update.md)
 - [Element Marking Utilities](../../packages/core/src/utils/element-marking.ts)
 - [Cache Key Generation](../../packages/core/src/utils/cache-key.ts)

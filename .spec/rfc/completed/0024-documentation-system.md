@@ -1,7 +1,7 @@
 # RFC-0024: WSX-Press 文档系统（M2）
 
 - **RFC编号**: 0024
-- **父 RFC**: [RFC-0021](./0021-framework-website-enhancement.md)
+- **父 RFC**: [RFC-0021](../0021-framework-website-enhancement.md)
 - **里程碑**: M2
 - **开始日期**: 2024-12-24
 - **完成日期**: 2024-12-24
@@ -2112,5 +2112,5 @@ description: "5分钟上手 WSXJS"
 
 ## 相关文档
 
-- [RFC-0021: 框架网站增强计划](./0021-framework-website-enhancement.md)
+- [RFC-0021: 框架网站增强计划](../0021-framework-website-enhancement.md)
 - [wsx-router 文档](../../packages/router/README.md)

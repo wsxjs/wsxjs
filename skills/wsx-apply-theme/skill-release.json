@@ -1,0 +1,10 @@
+{
+    "schemaVersion": 1,
+    "skillId": "wsx-apply-theme",
+    "channel": "stable",
+    "version": "0.2.0",
+    "source": {
+        "repository": "https://github.com/wsxjs/wsxjs"
+    },
+    "updateManifestUrl": "https://wsxjs.github.io/wsxjs/skill-updates/wsx-apply-theme/stable.json"
+}

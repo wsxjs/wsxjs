@@ -1,4 +1,4 @@
-# RFC 0037 性能优化报告
+# RFC 0070 性能优化报告
 
 > **相关文档**: [RFC 0037: WSXJS DOM Optimization](./0037-vapor-mode-inspired-dom-optimization.md)  
 > **报告日期**: 2024-12-26  

@@ -1,7 +1,7 @@
 # RFC-0023: SEO 优化和错误处理（M1）
 
 - **RFC编号**: 0023
-- **父 RFC**: [RFC-0021](./0021-framework-website-enhancement.md)
+- **父 RFC**: [RFC-0021](../0021-framework-website-enhancement.md)
 - **里程碑**: M1
 - **开始日期**: 2025-12-23
 - **完成日期**: 2025-12-24
@@ -316,6 +316,6 @@ export class ErrorHandler {
 
 ## 相关文档
 
-- [RFC-0021: 框架网站增强计划](./0021-framework-website-enhancement.md)
+- [RFC-0021: 框架网站增强计划](../0021-framework-website-enhancement.md)
 - [执行计划](../../packages/examples/EXECUTION_PLAN.md)
 

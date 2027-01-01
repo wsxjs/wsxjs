@@ -1,7 +1,7 @@
 # RFC-0022: 首页价值主张优化（M0）
 
 - **RFC编号**: 0022
-- **父 RFC**: [RFC-0021](./0021-framework-website-enhancement.md)
+- **父 RFC**: [RFC-0021](../0021-framework-website-enhancement.md)
 - **里程碑**: M0
 - **开始日期**: 2024-12-23
 - **完成日期**: 2024-12-24
@@ -496,7 +496,7 @@ i18n.changeLanguage('en');
 
 ## 相关文档
 
-- [RFC-0021: 框架网站增强计划](./0021-framework-website-enhancement.md)
+- [RFC-0021: 框架网站增强计划](../0021-framework-website-enhancement.md)
 - [RFC-0029: i18next 集成](./0029-i18next-integration.md)
 - [执行计划](../../packages/examples/EXECUTION_PLAN.md)
 

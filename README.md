@@ -127,20 +127,13 @@ ESLint rules for WSX components
 
 Shared TypeScript configuration for WSXJS projects. Includes all required compiler options for JSX, decorators, and type safety.
 
-#### @wsxjs/wsx-ai
-Apply WSXJS skills (press, theme, components, site) via your AI assistant. CLI adds **all skills** for **Claude**, **Cursor**, and **Antigravity**:
+#### Agent Skills
+Standard [Agent Skills](https://agentskills.io/specification) in [`skills/`](skills): `wsx-apply-press`, `wsx-apply-theme`, `wsx-apply-components`, `wsx-apply-site`. Install into any agent:
 
 ```bash
-# Add all skills to all AIs (one command)
-npx @wsxjs/wsx-ai init
-
-# Add all skills for one AI only
-npx @wsxjs/wsx-ai init --cursor
-npx @wsxjs/wsx-ai init --claude
-npx @wsxjs/wsx-ai init --antigravity
+npx skills add wsxjs/wsxjs --list
+npx skills add wsxjs/wsxjs --skill wsx-apply-press
 ```
-
-See [packages/wsx-ai/README.md](packages/wsx-ai/README.md) for options and files written per AI.
 
 ### Development Package
 - **@wsxjs/wsx-examples** - Interactive showcase application with example components
@@ -585,7 +578,7 @@ All packages are published under the `@wsxjs` npm organization:
 - Vite Plugin: `npm install @wsxjs/wsx-vite-plugin`
 - ESLint Plugin: `npm install @wsxjs/eslint-plugin-wsx`
 - Components: `npm install @wsxjs/wsx-base-components`
-- **AI support**: `npx @wsxjs/wsx-ai init` — add WSX skills for Claude, Cursor, Antigravity ([wsx-ai README](packages/wsx-ai/README.md))
+- **AI support**: `npx skills add wsxjs/wsxjs` — standard Agent Skills in [`skills/`](skills)
 
 ## Links
 

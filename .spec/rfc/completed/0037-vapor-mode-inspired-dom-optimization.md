@@ -3120,7 +3120,7 @@ function updateChildren(
 
 ## 性能测试报告
 
-详细的性能测试结果和验证数据请参考：[RFC 0037 性能优化报告](./0037-performance-report.md)
+详细的性能测试结果和验证数据请参考：[RFC 0070 性能优化报告](./0070-performance-report.md)
 
 ## 每个阶段的检查清单
 
