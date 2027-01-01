@@ -278,7 +278,7 @@ const content = RenderContext.runInContext(this, () => this.render()); // ✅ �
 ### 参考资料
 
 - [RFC 0037: WSXJS DOM Optimization](./0037-vapor-mode-inspired-dom-optimization.md)
-- [RFC 0037: Third-party Element Preservation](./0037-third-party-element-preservation.md)
+- [RFC 0069: Third-party Element Preservation](./0069-third-party-element-preservation.md)
 
 ---
 

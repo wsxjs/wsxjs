@@ -1,4 +1,4 @@
-# RFC 0069: CLI Coverage Verification
+# RFC 0071: CLI Coverage Verification
 
 **Status:** Approved
 

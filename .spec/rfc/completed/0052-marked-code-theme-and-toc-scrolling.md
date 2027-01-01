@@ -301,4 +301,4 @@ Prism.languages.wsx = Prism.languages.extend("tsx", {
 ## Related RFCs
 
 - [RFC 0024: Documentation System](./0024-documentation-system.md) - wsx-press 文档系统设计
-- [RFC 0050: TOC Anchor Scrolling Fix](./completed/0050-toc-anchor-scrolling-fix.md) - TOC 锚点滚动修复
+- [RFC 0050: TOC Anchor Scrolling Fix](./0050-toc-anchor-scrolling-fix.md) - TOC 锚点滚动修复

@@ -338,7 +338,7 @@ if (needsUpdate) {
 
 ## 相关文档
 
-- [RFC-0037: Performance Report](./0037-performance-report.md) - 性能优化相关
+- [RFC-0070: Performance Report](./0070-performance-report.md) - 性能优化相关
 - [RFC-0038: Render Context Missing Initial Render](./0038-render-context-missing-initial-render.md) - 渲染相关修复
 - [Element Update Utils 文档](../../packages/core/src/utils/element-update.ts)
 

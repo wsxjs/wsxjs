@@ -1,7 +1,7 @@
 # RFC-0029: i18next 国际化支持
 
 - **RFC编号**: 0029
-- **父 RFC**: [RFC-0021](./0021-framework-website-enhancement.md)
+- **父 RFC**: [RFC-0021](../0021-framework-website-enhancement.md)
 - **里程碑**: M6 (高级功能)
 - **开始日期**: 2025-12-23
 - **完成日期**: 2025-12-24
@@ -746,8 +746,8 @@ import './components/LanguageSwitcher.wsx';
 
 ## 相关文档
 
-- [RFC-0021: 框架网站增强计划](./0021-framework-website-enhancement.md)
-- [RFC-0028: 高级功能（M6）](./0028-advanced-features.md)
+- [RFC-0021: 框架网站增强计划](../0021-framework-website-enhancement.md)
+- [RFC-0028: 高级功能（M6）](../0028-advanced-features.md)
 - [react-i18next 文档](https://react.i18next.com/)
 - [vue-i18n 文档](https://vue-i18n.intlify.dev/)
 - [i18next 官方文档](https://www.i18next.com/)

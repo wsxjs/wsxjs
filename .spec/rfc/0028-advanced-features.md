@@ -36,7 +36,7 @@
 
 ### 3. 国际化支持
 
-- **详见**: [RFC-0029: i18next 国际化支持](./0029-i18next-integration.md)
+- **详见**: [RFC-0029: i18next 国际化支持](./completed/0029-i18next-integration.md)
 - 创建 `@wsxjs/wsx-i18next` 包
 - 多语言支持架构
 - 语言切换功能
@@ -55,7 +55,7 @@
 - [ ] 添加项目链接
 
 ### 步骤 6.3: 国际化支持（参考 RFC-0029）
-- [ ] 详见 [RFC-0029: i18next 国际化支持](./0029-i18next-integration.md)
+- [ ] 详见 [RFC-0029: i18next 国际化支持](./completed/0029-i18next-integration.md)
 - [ ] 创建 `@wsxjs/wsx-i18next` 包
 - [ ] 集成到网站
 
@@ -74,6 +74,6 @@
 ## 相关文档
 
 - [RFC-0021: 框架网站增强计划](./0021-framework-website-enhancement.md)
-- [RFC-0029: i18next 国际化支持](./0029-i18next-integration.md) - **包含 @wsxjs/wsx-i18next 包设计**
+- [RFC-0029: i18next 国际化支持](./completed/0029-i18next-integration.md) - **包含 @wsxjs/wsx-i18next 包设计**
 - [执行计划](../../packages/examples/EXECUTION_PLAN.md)
 

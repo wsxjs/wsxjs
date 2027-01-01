@@ -470,7 +470,6 @@ TypeScript 会提供清晰的错误信息：
 
 ## 相关文档
 
-- [RFC-0000: TypeScript 类型系统](./0000-typescript-type-system.md)（如果存在）
 - [TypeScript 配置指南](../guide/TYPESCRIPT_SETUP.md)
 - [WSX Core 类型系统](../../packages/core/TYPES.md)
 
