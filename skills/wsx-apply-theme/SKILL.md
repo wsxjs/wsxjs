@@ -1,5 +1,5 @@
 ---
-name: apply-wsx-theme
+name: wsx-apply-theme
 description: "Apply @wsxjs/wsx-theme (wsx-branding) and clarify design tokens. Use when: add theme package, brand a WSXJS app, unify tokens, design system, light/dark, tokens-host."
 ---
 
@@ -21,7 +21,7 @@ Use this skill when the user wants to **apply `@wsxjs/wsx-theme`** (the branding
 
 ```json
 "dependencies": {
-  "@wsxjs/wsx-theme": "workspace:*"
+  "@wsxjs/wsx-theme": "latest"
 }
 ```
 
@@ -61,8 +61,8 @@ render() {
 
 ### 2.2 Theme (light/dark)
 
-- `wsx-branding` syncs with `document.documentElement`: it sets `data-theme="light"` or `data-theme="dark"` on itself based on your logic (e.g. a theme switcher that sets the attribute on `<html>`).
-- Tokens for dark mode are defined in `tokens-host.css` under `:host([data-theme="dark"])`. No extra app code is required beyond setting `data-theme` on the document (or on the component) as your app already does.
+- `wsx-branding` watches `document.documentElement` with a `MutationObserver`. It sets `data-theme="dark"` on itself when `<html>` has the class `dark`, and `data-theme="light"` otherwise.
+- Tokens for dark mode are defined in `tokens-host.css` under `:host([data-theme="dark"])`. To switch theme, toggle the `dark` class on `<html>` (`wsx-theme-switcher` from `@wsxjs/wsx-base-components` does this). Do not set `data-theme` on `<html>` yourself.
 
 ---
 
@@ -137,15 +137,8 @@ No code change is required for override mechanism; just ensure your overrides ar
 - [ ] Add `@wsxjs/wsx-theme` and run install.
 - [ ] Import `@wsxjs/wsx-theme` once (e.g. in root component or main entry).
 - [ ] Wrap app content in `<wsx-branding>` in the root component’s `render()` (not as a sibling in main.ts).
-- [ ] Ensure theme switcher sets `data-theme` on `document.documentElement` (or as your app already does) so `:host([data-theme="dark"])` applies.
+- [ ] Ensure the theme switcher toggles the `dark` class on `document.documentElement` so `:host([data-theme="dark"])` applies.
 - [ ] Use **primitive** tokens (`--ds-space-*`, `--ds-radius-*`, etc.) for layout and typography; use **semantic** tokens (`--ds-color-*`, `--ds-shadow-*`) for colors and shadows.
 - [ ] Prefer `--ds-*` in new CSS; use compatibility names only where needed for existing components.
 - [ ] If the site had its own `tokens.css`, consider removing duplicate definitions and relying on wsx-branding, or keep a small override file for project-specific tokens.
 
----
-
-## Reference
-
-- **Package**: `packages/theme` — `WsxBranding.wsx`, `tokens-host.css`, `index.ts`.
-- **Docs**: `docs/design-system/DESIGN_SYSTEM.md` — high-level token list and usage.
-- **RFC**: `docs/rfcs/0064-theme-package-and-branding-override-api.md` — default vs preset vs API override.

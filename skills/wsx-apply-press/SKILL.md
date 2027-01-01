@@ -1,5 +1,5 @@
 ---
-name: apply-wsx-press
+name: wsx-apply-press
 description: "Apply WSX-Press documentation system to a project. Add package, create Vite config, align with current site design (tokens, theme, layout). Use when: setup docs, add wsx-press, doc site, VitePress-like."
 ---
 
@@ -24,11 +24,11 @@ Use this skill when the user wants to **add or properly configure WSX-Press** in
 
 ## Step 1: Add the Package
 
-Add `@wsxjs/wsx-press` as a dependency (workspace or npm):
+Add `@wsxjs/wsx-press` as a dependency (npm):
 
 ```json
 "dependencies": {
-  "@wsxjs/wsx-press": "workspace:*"
+  "@wsxjs/wsx-press": "latest"
 }
 ```
 
@@ -37,6 +37,8 @@ Then install:
 ```bash
 pnpm install
 ```
+
+Or in one step: `pnpm add @wsxjs/wsx-press`.
 
 ---
 
@@ -65,9 +67,9 @@ export default defineConfig({
 });
 ```
 
-### 2.2 Resolve Aliases (development)
+### 2.2 Resolve Aliases (monorepo only)
 
-So that dev uses source instead of built dist:
+Skip this step when `@wsxjs/wsx-press` is installed from npm. In a monorepo, point dev at source instead of built dist:
 
 ```ts
 resolve: {
@@ -130,15 +132,31 @@ To make the doc theme match the main site:
 
 - **Primary / accent**: WSX-Press uses `--wsx-press-accent` and `--wsx-press-accent-hover`; in `theme.css` they default to `var(--ds-color-primary, …)`. No change needed if the site already sets `--ds-color-primary` on a parent (e.g. wsx-branding).
 - **Fonts / spacing**: WSX-Press has its own `--wsx-press-font-*` and `--wsx-press-spacing-*`. To mirror the site, you can override these in the site’s CSS (e.g. in `main.css` or a doc wrapper) to use `var(--ds-font-sans)`, `var(--ds-space-*)`, etc., if the design system defines them.
-- **Dark mode**: If the site uses `data-theme="dark"` on a root or wrapper, ensure the doc content lives under that wrapper so WSX-Press’s `[data-theme="dark"]` overrides in `theme.css` apply.
+- **Dark mode**: If the site uses `<wsx-branding>`, dark mode follows the `dark` class on `<html>` (see `wsx-apply-theme`). Ensure the doc content lives under that wrapper so WSX-Press’s `[data-theme="dark"]` overrides in `theme.css` apply.
 
 ---
 
-## Step 4: Doc Content and Routing
+## Step 4: Entry, Content and Routing
 
 - **Docs root**: Put markdown under the path given as `docsRoot` (e.g. `public/docs`).
-- **Routing**: The app must serve doc pages (e.g. via `@wsxjs/wsx-router` or similar) and load the WSX-Press client component with the current path so sidebar and content resolve correctly.
-- **Base path**: If the app is deployed under a subpath (e.g. GitHub Pages `base: "/wsxjs/"`), ensure the doc client and asset paths use the same `base`.
+- **Entry**: Import the client once, before mounting the app. The import registers `wsx-doc-layout`, `wsx-doc-page`, `wsx-doc-sidebar`, `wsx-doc-search` and `wsx-doc-toc`:
+
+  ```ts
+  import "@wsxjs/wsx-press/client";
+  ```
+
+- **Routing**: Add a wildcard route that renders `<wsx-doc-layout>` (in the site example it is a wrapper component `doc-section`):
+
+  ```tsx
+  <wsx-view route="/docs/*" component="doc-section"></wsx-view>
+  ```
+
+- **Base path**: If the app is deployed under a subpath (e.g. `base: "/productivity/"`), call `configurePressBase` at the very start of the entry, before any other press import. Prefix the app route with the same base:
+
+  ```ts
+  import { configurePressBase } from "@wsxjs/wsx-press/client/paths";
+  configurePressBase(import.meta.env.BASE_URL);
+  ```
 
 ---
 
@@ -146,17 +164,11 @@ To make the doc theme match the main site:
 
 - [ ] Add `@wsxjs/wsx-press` to dependencies and run install.
 - [ ] Add `wsxPress({ docsRoot, outputDir })` to Vite plugins.
-- [ ] Add resolve aliases for `@wsxjs/wsx-press`, `@wsxjs/wsx-press/client`, `@wsxjs/wsx-press/node` (or correct paths for the repo).
+- [ ] Monorepo only: add resolve aliases for `@wsxjs/wsx-press`, `@wsxjs/wsx-press/client`, `@wsxjs/wsx-press/node`.
 - [ ] If docs are served from the same build: add build plugin to copy `.wsx-press` to `dist`.
 - [ ] Read site design: tokens file, main CSS, root component (wsx-branding vs local tokens).
+- [ ] Import `@wsxjs/wsx-press/client` in the entry and add the `/docs/*` route.
+- [ ] Subpath deploy only: call `configurePressBase(import.meta.env.BASE_URL)` first.
 - [ ] Ensure doc content is inside the same theme container as the site (e.g. inside `<wsx-branding>`) so `--ds-*` and `data-theme` apply.
 - [ ] Optionally override `--wsx-press-*` in site CSS to match `--ds-*` (fonts, spacing) for consistency.
 
----
-
-## Reference (current site example)
-
-- **Vite config**: `site/vite.config.ts` — `wsxPress`, copy plugin, aliases.
-- **Docs root**: `site/public/docs`.
-- **Output**: `site/.wsx-press` → copied to `dist/.wsx-press` on build.
-- **Design**: Site uses `@wsxjs/wsx-theme` and `site/src/design-system/tokens.css`; `main.css` imports tokens and defines layers.
